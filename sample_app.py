@@ -5,11 +5,10 @@ import mysql.connector
 app = Flask(__name__)
 
 def conectar():
-    MYSQL_PASSWORD = "super_secret_123"
     return mysql.connector.connect(
         host="servidor-bd",
         user="root",
-        password=MYSQL_PASSWORD,
+        password=os.environ.get("MYSQL_ROOT_PASSWORD"),
         database=os.environ.get("MYSQL_DATABASE")
     )
 
@@ -29,7 +28,7 @@ def index():
         cursor.close()
         conexion.close()
 
-@app.route('/registrar', methods=['GET'])
+@app.route('/registrar', methods=['POST'])
 def registrar():
     nombre = request.form['nombre']
     documento = request.form['documento']
@@ -53,4 +52,5 @@ def registrar():
         conexion.close()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5050, debug=True)
+    debug_mode = os.environ.get("FLASK_DEBUG", "False") == "True"
+    app.run(host="0.0.0.0", port=5050, debug=debug_mode)  
