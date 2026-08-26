@@ -6,31 +6,34 @@ on:
       - main
 
 jobs:
-
-  test:
+  test-and-security:
     runs-on: ubuntu-latest
     steps:
-    - name: Descargar código
-      uses: actions/checkout@v3
+      - name: Descargar código
+        uses: actions/checkout@v3
 
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-    - name: Configurar Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.11'
-    - name: Instalar dependencias
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-        pip install pytest
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
 
-    - name: Ejecutar pruebas
-      run:  pytest         
+      - name: Ejecutar pruebas
+        run: pytest
+
+      - name: Escanear seguridad
+        run: |
+          pip install bandit
+          bandit -r .
 
   build-and-push:
-    needs: test
+    needs: test-and-security
     runs-on: ubuntu-latest
-
     steps:
       - name: Descargar código
         uses: actions/checkout@v3
@@ -45,8 +48,23 @@ jobs:
         uses: docker/build-push-action@v4
         with:
           context: .
-          push: true
+          push: false
+          load: true
+          no-cache: true
           tags: dimarco007/app-backend:latest
+
+      - name: Escanear contenedor con Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: dimarco007/app-backend:latest
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Subir imagen a Docker Hub
+        run: docker push dimarco007/app-backend:latest
 
       - name: Desplegar en servidor cloud
         uses: appleboy/ssh-action@v1.0.3

@@ -3,3 +3,5 @@ npm_data/
 npm_letsencrypt/
 __pycache__/
 *.pyc
+
+venv/
