@@ -1,2 +1,4 @@
 flask
 mysql-connector-python
+setuptools>=78.1.1
+msgpack>=1.2.1
