@@ -63,6 +63,7 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
 
+
       - name: Subir imagen a Docker Hub
         run: docker push dimarco007/app-backend:latest
 
@@ -76,3 +77,4 @@ jobs:
             cd ~/web_docker
             git pull
             sudo docker compose up -d --build
+            sudo docker compose up -d dozzle
